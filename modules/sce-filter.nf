@@ -4,7 +4,7 @@
 
 process SCE_FILTER {
     tag "${meta.id}"
-    container 'ghcr.io/kevinrue/singlecellexperiment:3326e1006f95dcc79c7e15ca8b2952316f3a1d150b8bdf8ee6fccaed000b2666'
+    container 'ghcr.io/kevinrue/singlecellexperiment@sha256:3326e1006f95dcc79c7e15ca8b2952316f3a1d150b8bdf8ee6fccaed000b2666'
     cpus 1
     memory '4 GB'
     disk '10 GB'
