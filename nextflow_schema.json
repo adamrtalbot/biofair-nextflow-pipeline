@@ -1,0 +1,126 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/kevinrue/biofair-nextflow-pipeline/main/nextflow_schema.json",
+    "title": "BioFAIR Nextflow pipeline parameters",
+    "description": "Single-cell RNA-seq processing of 10x Genomics samples",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "required": ["input", "metadata_filters"],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_input.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.(csv|tsv|json|ya?ml)$",
+                    "description": "Samplesheet with one row per sample.",
+                    "help_text": "Columns: `sample`, then either `hdf5`, or `matrix`, `barcodes` and `features`. See `data/samplesheet_hdf5.csv` and `data/samplesheet_mtx.csv`.",
+                    "fa_icon": "fas fa-file-csv"
+                },
+                "metadata_filters": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "mimetype": "application/json",
+                    "pattern": "^\\S+\\.json$",
+                    "description": "JSON file containing `rowdata` and `coldata` filter trees.",
+                    "help_text": "Either section can be empty to skip filtering that dimension. See `data/metadata-filters.json`.",
+                    "fa_icon": "fas fa-filter"
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "default": "results",
+                    "description": "Output directory.",
+                    "fa_icon": "fas fa-folder-open"
+                }
+            }
+        },
+        "qc_options": {
+            "title": "QC options",
+            "type": "object",
+            "fa_icon": "fas fa-check-double",
+            "properties": {
+                "mitochondrial_prefix": {
+                    "type": "string",
+                    "default": "MT-",
+                    "description": "Prefix used to identify mitochondrial genes during RNA QC."
+                },
+                "mitochondrial_threshold": {
+                    "type": "number",
+                    "default": 3.0,
+                    "minimum": 0,
+                    "description": "Mitochondrial outlier threshold passed to RNA QC."
+                }
+            }
+        },
+        "analysis_options": {
+            "title": "Dimensionality reduction and clustering options",
+            "type": "object",
+            "fa_icon": "fas fa-project-diagram",
+            "properties": {
+                "n_pcs": {
+                    "type": "integer",
+                    "default": 25,
+                    "minimum": 1,
+                    "description": "Number of principal components to retain in PCA."
+                },
+                "neighbours": {
+                    "type": "integer",
+                    "default": 15,
+                    "minimum": 1,
+                    "description": "Number of neighbours used by graph clustering and UMAP."
+                },
+                "clustering_method": {
+                    "type": "string",
+                    "default": "multilevel",
+                    "enum": ["multilevel", "leiden", "walktrap"],
+                    "description": "Graph community detection method."
+                },
+                "clustering_resolution": {
+                    "type": "number",
+                    "default": 1.0,
+                    "exclusiveMinimum": 0,
+                    "description": "Clustering resolution."
+                },
+                "clustering_plot_reduced_dim": {
+                    "type": "string",
+                    "default": "PCA",
+                    "enum": ["PCA", "UMAP"],
+                    "description": "Reduced dimension used for the cluster plot."
+                }
+            }
+        },
+        "plot_options": {
+            "title": "Plot options",
+            "type": "object",
+            "fa_icon": "fas fa-chart-area",
+            "description": "Sizes of the PDF plots. Widths and heights are in inches.",
+            "properties": {
+                "plot_qc_sum_width": { "type": "number", "default": 3.0, "exclusiveMinimum": 0, "description": "Width of the QC sum plot." },
+                "plot_qc_sum_height": { "type": "number", "default": 5.0, "exclusiveMinimum": 0, "description": "Height of the QC sum plot." },
+                "plot_qc_detected_width": { "type": "number", "default": 3.0, "exclusiveMinimum": 0, "description": "Width of the QC detected plot." },
+                "plot_qc_detected_height": { "type": "number", "default": 5.0, "exclusiveMinimum": 0, "description": "Height of the QC detected plot." },
+                "plot_pca_var_width": { "type": "number", "default": 7.0, "exclusiveMinimum": 0, "description": "Width of the PCA variance-explained plot." },
+                "plot_pca_var_height": { "type": "number", "default": 5.0, "exclusiveMinimum": 0, "description": "Height of the PCA variance-explained plot." },
+                "plot_umap_width": { "type": "number", "default": 7.0, "exclusiveMinimum": 0, "description": "Width of the UMAP plot." },
+                "plot_umap_height": { "type": "number", "default": 5.0, "exclusiveMinimum": 0, "description": "Height of the UMAP plot." },
+                "plot_umap_point_size": { "type": "number", "default": 1.0, "exclusiveMinimum": 0, "description": "Point size in millimetres for the UMAP plot." },
+                "clustering_plot_width": { "type": "number", "default": 7.0, "exclusiveMinimum": 0, "description": "Width of the cluster plot." },
+                "clustering_plot_height": { "type": "number", "default": 5.0, "exclusiveMinimum": 0, "description": "Height of the cluster plot." },
+                "clustering_point_size": { "type": "number", "default": 0.1, "exclusiveMinimum": 0, "description": "Point size for the cluster plot." }
+            }
+        }
+    },
+    "allOf": [
+        { "$ref": "#/$defs/input_output_options" },
+        { "$ref": "#/$defs/qc_options" },
+        { "$ref": "#/$defs/analysis_options" },
+        { "$ref": "#/$defs/plot_options" }
+    ]
+}

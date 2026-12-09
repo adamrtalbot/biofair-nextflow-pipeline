@@ -1,0 +1,88 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/kevinrue/biofair-nextflow-pipeline/main/assets/schema_input.json",
+    "title": "BioFAIR pipeline - samplesheet schema",
+    "description": "One row per sample. Provide either an HDF5 file or all three Matrix Market files.",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "sample": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Sample name must be provided and cannot contain spaces",
+                "meta": [
+                    "id"
+                ]
+            },
+            "hdf5": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.h5$"
+            },
+            "matrix": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.mtx$"
+            },
+            "barcodes": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.tsv$"
+            },
+            "features": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.tsv$"
+            }
+        },
+        "required": [
+            "sample"
+        ],
+        "oneOf": [
+            {
+                "required": [
+                    "hdf5"
+                ],
+                "not": {
+                    "anyOf": [
+                        {
+                            "required": [
+                                "matrix"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "barcodes"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "features"
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "required": [
+                    "matrix",
+                    "barcodes",
+                    "features"
+                ],
+                "not": {
+                    "required": [
+                        "hdf5"
+                    ]
+                }
+            }
+        ]
+    },
+    "uniqueEntries": [
+        "sample"
+    ]
+}
