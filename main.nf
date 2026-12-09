@@ -41,6 +41,7 @@ params {
     plot_qc_detected_width: Float = 3.0
     plot_qc_detected_height: Float = 5.0
     metadata_filters: String? = null
+    outdir: String = 'results'
 }
 
 workflow {
