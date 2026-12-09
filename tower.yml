@@ -1,11 +1,11 @@
 reports:
-  results/umap/plot_umap.pdf:
+  "**/umap/plot_umap.pdf":
     display: "UMAP embedding"
-  results/pca/plot_var_explained.pdf:
+  "**/pca/plot_var_explained.pdf":
     display: "PCA variance explained"
-  results/clustered/plot_clusters.pdf:
+  "**/clustered/plot_clusters.pdf":
     display: "Cluster assignments"
-  results/qc/plot_sum/outfile.pdf:
+  "**/qc/plot_sum/outfile.pdf":
     display: "QC: total counts"
-  results/qc/plot_detected/outfile.pdf:
+  "**/qc/plot_detected/outfile.pdf":
     display: "QC: detected features"
