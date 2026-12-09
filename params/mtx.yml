@@ -20,3 +20,4 @@ clustering_plot_height: 5.0
 clustering_point_size: 0.1
 plot_umap_point_size: 0.1
 metadata_filters: 'https://raw.githubusercontent.com/kevinrue/biofair-nextflow-pipeline/refs/heads/main/data/metadata-filters.json'
+outdir: 'results'
