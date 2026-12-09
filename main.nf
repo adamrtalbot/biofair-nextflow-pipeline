@@ -90,48 +90,47 @@ workflow {
     def sumPlot = PLOT_COLDATA_SUM(qc.outfile, 'sum', params.plot_qc_sum_width, params.plot_qc_sum_height)
     def detectedPlot = PLOT_COLDATA_DETECTED(qc.outfile, 'detected', params.plot_qc_detected_width, params.plot_qc_detected_height)
 
+    def samplesOut = qc.qc_table
+        .join(sumPlot.outfile)
+        .join(detectedPlot.outfile)
+        .join(hvgs.hvgs)
+        .join(pca.plot_var_explained)
+        .join(umap.plot_umap)
+        .join(clustered.outfile)
+        .join(clustered.plot_clusters)
+        .map { meta, qcTable, sumPdf, detectedPdf, hvgList, pcaPdf, umapPdf, h5ad, clustersPdf ->
+            meta + [
+                qc_table: qcTable,
+                sum_plot: sumPdf,
+                detected_plot: detectedPdf,
+                hvgs: hvgList,
+                pca_var_explained_plot: pcaPdf,
+                umap_plot: umapPdf,
+                clustered_h5ad: h5ad,
+                clustering_plot: clustersPdf
+            ]
+        }
+
     publish:
-    umap_plot = umap.plot_umap
-    pca_var_explained_plot = pca.plot_var_explained
-    clustered_h5ad = clustered.outfile
-    clustering_plot = clustered.plot_clusters
-    hvgs = hvgs.hvgs
-    qc_table = qc.qc_table
-    sum_plot = sumPlot.outfile
-    detected_plot = detectedPlot.outfile
+    samples = samplesOut
 }
 
 output {
-    umap_plot {
-        path { meta, _file -> "${meta.id}/umap" }
+    samples {
+        path { sample ->
+            sample.qc_table >> "${sample.id}/qc/tables/"
+            sample.sum_plot >> "${sample.id}/qc/plot_sum/"
+            sample.detected_plot >> "${sample.id}/qc/plot_detected/"
+            sample.hvgs >> "${sample.id}/hvgs/"
+            sample.pca_var_explained_plot >> "${sample.id}/pca/"
+            sample.umap_plot >> "${sample.id}/umap/"
+            sample.clustered_h5ad >> "${sample.id}/clustered/"
+            sample.clustering_plot >> "${sample.id}/clustered/"
+        }
         mode 'copy'
-    }
-    pca_var_explained_plot {
-        path { meta, _file -> "${meta.id}/pca" }
-        mode 'copy'
-    }
-    clustered_h5ad {
-        path { meta, _file -> "${meta.id}/clustered" }
-        mode 'copy'
-    }
-    clustering_plot {
-        path { meta, _file -> "${meta.id}/clustered" }
-        mode 'copy'
-    }
-    hvgs {
-        path { meta, _file -> "${meta.id}/hvgs" }
-        mode 'copy'
-    }
-    qc_table {
-        path { meta, _file -> "${meta.id}/qc/tables" }
-        mode 'copy'
-    }
-    sum_plot {
-        path { meta, _file -> "${meta.id}/qc/plot_sum" }
-        mode 'copy'
-    }
-    detected_plot {
-        path { meta, _file -> "${meta.id}/qc/plot_detected" }
-        mode 'copy'
+        index {
+            path 'samples.csv'
+            header true
+        }
     }
 }

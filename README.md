@@ -62,6 +62,7 @@ Nextflow publishes the post-clustering H5AD and cluster plot, UMAP plot, PCA var
 
 | Path | Contents |
 | --- | --- |
+| `results/samples.csv` | Index with one row per sample and one column per output, giving the published path of each file. |
 | `results/<sample>/clustered/outfile.h5ad` | Metadata-filtered, normalized AnnData with PCA and UMAP results plus graph-based cluster assignments. |
 | `results/<sample>/clustered/plot_clusters.pdf` | PDF plot of graph-based clusters on the configured reduced dimension. |
 | `results/<sample>/umap/plot_umap.pdf` | PDF plot of the UMAP embedding. |
