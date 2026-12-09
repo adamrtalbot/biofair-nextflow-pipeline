@@ -1,10 +1,10 @@
 # BioFAIR Nextflow pipeline
 
-This pipeline processes a single 10x Genomics single-cell RNA-seq sample. It imports counts, performs RNA quality control, filters metadata, normalizes counts, selects highly variable genes (HVGs), runs PCA and graph-based clustering, and computes a UMAP embedding.
+This pipeline processes 10x Genomics single-cell RNA-seq samples. It imports counts, performs RNA quality control, filters metadata, normalizes counts, selects highly variable genes (HVGs), runs PCA and graph-based clustering, and computes a UMAP embedding.
 
 ## Workflow
 
-For each run, the pipeline:
+For each sample, the pipeline:
 
 1. Imports 10x counts with `DropletUtils`, from either Matrix Market files or a 10x HDF5 file.
 2. Runs the `scrapper` RNA QC job using the configured mitochondrial-gene prefix and outlier threshold.
@@ -20,16 +20,19 @@ The import, QC, and plotting tasks run in their respective DropletUtils, scrappe
 
 ## Inputs and parameters
 
-Choose one input format for each run and explicitly set `input_type` to `mtx` or `hdf5`.
+Samples are listed in a samplesheet (CSV, TSV, JSON or YAML) with one row per sample. Each row needs a `sample` name and either an `hdf5` file or all three Matrix Market files (`matrix`, `barcodes`, `features`). Rows can mix both formats.
+
+```csv
+sample,hdf5,matrix,barcodes,features
+pbmc_h5,pbmc3k.h5,,,
+pbmc_mtx,,matrix.mtx,barcodes.tsv,genes.tsv
+```
+
+Parameters and the samplesheet are validated against `nextflow_schema.json` and `assets/schema_input.json` with [nf-schema](https://nextflow-io.github.io/nf-schema/) before any task runs.
 
 | Parameter | Required for | Description |
 | --- | --- | --- |
-| `--input_type` | Required | Input format: `mtx` or `hdf5`. |
-| `--matrix_file` | `mtx` | Matrix Market count matrix. |
-| `--barcodes_file` | `mtx` | Cell barcodes TSV file. |
-| `--features_file` | `mtx` | Feature annotations TSV file. |
-| `--hdf5_file` | `hdf5` | 10x HDF5 count file. |
-| `--sample_name` | Optional | Sample identifier used for task labels; defaults to `my_sample`. |
+| `--input` | Required | Samplesheet; see `data/samplesheet_mtx.csv` and `data/samplesheet_hdf5.csv`. |
 | `--mitochondrial_prefix` | Optional | Prefix used to identify mitochondrial genes during RNA QC; defaults to `MT-`. |
 | `--mitochondrial_threshold` | Optional | Mitochondrial threshold passed to RNA QC; defaults to `3.0`. |
 | `--plot_qc_sum_width` | Optional | Width in inches of the QC sum plot PDF; defaults to `3.0`. |
@@ -51,22 +54,22 @@ Choose one input format for each run and explicitly set `input_type` to `mtx` or
 | `--plot_pca_var_width` | Optional | Width in inches of the PCA variance-explained plot PDF; defaults to `7.0` (the example parameter files use `9.0`). |
 | `--plot_pca_var_height` | Optional | Height in inches of the PCA variance-explained plot PDF; defaults to `5.0`. |
 
-Only provide the input file parameters for the selected format. All selected files, including the metadata filter JSON, must exist and be readable by Nextflow. The JSON filter format uses explicit predicate objects; see `data/metadata-filters.json` for the example column filter and an empty row filter.
+All input files, including the metadata filter JSON, must exist and be readable by Nextflow. The JSON filter format uses explicit predicate objects; see `data/metadata-filters.json` for the example column filter and an empty row filter.
 
 ## Outputs
 
-Nextflow publishes the post-clustering H5AD and cluster plot, UMAP plot, PCA variance-explained plot, HVG list, and QC branch outputs under `results/`:
+Nextflow publishes the post-clustering H5AD and cluster plot, UMAP plot, PCA variance-explained plot, HVG list, and QC branch outputs under `results/<sample>/`:
 
 | Path | Contents |
 | --- | --- |
-| `results/clustered/outfile.h5ad` | Metadata-filtered, normalized AnnData with PCA and UMAP results plus graph-based cluster assignments. |
-| `results/clustered/plot_clusters.pdf` | PDF plot of graph-based clusters on the configured reduced dimension. |
-| `results/umap/plot_umap.pdf` | PDF plot of the UMAP embedding. |
-| `results/pca/plot_var_explained.pdf` | PDF plot of the variance explained by the PCA components. |
-| `results/hvgs/` | Text file (`hvgs.txt`) listing the selected highly variable genes. |
-| `results/qc/tables/` | QC metrics table (`qc_table.tsv`). |
-| `results/qc/plot_sum/` | PDF plot of the `sum` QC column. |
-| `results/qc/plot_detected/` | PDF plot of the `detected` QC column. |
+| `results/<sample>/clustered/outfile.h5ad` | Metadata-filtered, normalized AnnData with PCA and UMAP results plus graph-based cluster assignments. |
+| `results/<sample>/clustered/plot_clusters.pdf` | PDF plot of graph-based clusters on the configured reduced dimension. |
+| `results/<sample>/umap/plot_umap.pdf` | PDF plot of the UMAP embedding. |
+| `results/<sample>/pca/plot_var_explained.pdf` | PDF plot of the variance explained by the PCA components. |
+| `results/<sample>/hvgs/` | Text file (`hvgs.txt`) listing the selected highly variable genes. |
+| `results/<sample>/qc/tables/` | QC metrics table (`qc_table.tsv`). |
+| `results/<sample>/qc/plot_sum/` | PDF plot of the `sum` QC column. |
+| `results/<sample>/qc/plot_detected/` | PDF plot of the `detected` QC column. |
 
 Intermediate imported counts and the metadata-filtered but unnormalized H5AD remain in the Nextflow `work/` directory. The QC table and plots remain published as branch outputs.
 
@@ -78,7 +81,7 @@ The development container uses Docker-in-Docker so Nextflow task containers can 
 
 ### Matrix Market input
 
-Provide all three files in `params/mtx.yml`, then run:
+List the three files in a samplesheet such as `data/samplesheet_mtx.csv`, set it as `input` in `params/mtx.yml`, then run:
 
 ```bash
 nextflow run main.nf -with-docker -params-file params/mtx.yml
@@ -86,10 +89,10 @@ nextflow run main.nf -with-docker -params-file params/mtx.yml
 
 ### HDF5 input
 
-Provide the 10x HDF5 file in `params/hdf5.yml`, then run:
+List the 10x HDF5 file in a samplesheet such as `data/samplesheet_hdf5.csv`, set it as `input` in `params/hdf5.yml`, then run:
 
 ```bash
 nextflow run main.nf -with-docker -params-file params/hdf5.yml
 ```
 
-The parameter files include the required input type, file locations, sample name, and metadata filter file path. Copy and edit the appropriate file to configure a run. Edit `data/metadata-filters.json` to change row or column filtering.
+The parameter files include the samplesheet and metadata filter file paths. Copy and edit the appropriate file to configure a run. Edit `data/metadata-filters.json` to change row or column filtering.

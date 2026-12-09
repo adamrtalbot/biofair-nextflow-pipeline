@@ -1,3 +1,5 @@
+include { validateParameters; samplesheetToList } from 'plugin/nf-schema'
+
 // Include modules
 include { READ_10X_COUNTS_MTX } from './modules/read-10x-counts-mtx.nf'
 include { READ_10X_COUNTS_H5 } from './modules/read-10x-counts-h5.nf'
@@ -15,12 +17,7 @@ include { PLOT_COLDATA as PLOT_COLDATA_DETECTED } from './modules/plot-coldata.n
 * Pipeline parameters
 */
 params {
-    input_type: String? = null
-    matrix_file: String? = null
-    barcodes_file: String? = null
-    features_file: String? = null
-    hdf5_file: String? = null
-    sample_name: String = 'my_sample'
+    input: String? = null
     mitochondrial_prefix: String = 'MT-'
     mitochondrial_threshold: Float = 3.0
     n_pcs: Integer = 25
@@ -47,44 +44,20 @@ params {
 workflow {
 
     main:
-    def meta = [id: params.sample_name]
-    def counts
+    validateParameters()
 
-    if( !params.input_type ) {
-        error "Specify --input_type as 'mtx' or 'hdf5'."
-    }
-    else if( params.input_type == 'mtx' ) {
-        if( !params.matrix_file || !params.barcodes_file || !params.features_file ) {
-            error "For input_type 'mtx', provide --matrix_file, --barcodes_file, and --features_file."
+    def samples = channel.fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
+        .branch { meta, hdf5, matrix, barcodes, features ->
+            hdf5: hdf5
+                return tuple(meta, hdf5)
+            mtx: true
+                return tuple(meta, matrix, barcodes, features)
         }
-        counts = READ_10X_COUNTS_MTX(
-            Channel.of(tuple(
-                meta,
-                file(params.matrix_file),
-                file(params.barcodes_file),
-                file(params.features_file)
-            )),
-            params.sample_name
-        )
-    }
-    else if( params.input_type == 'hdf5' ) {
-        if( !params.hdf5_file ) {
-            error "For input_type 'hdf5', provide --hdf5_file."
-        }
-        counts = READ_10X_COUNTS_H5(
-            Channel.of(tuple(meta, file(params.hdf5_file))),
-            params.sample_name
-        )
-    }
-    else {
-        error "Unsupported input_type '${params.input_type}'. Choose 'mtx' or 'hdf5'."
-    }
 
-    if( !params.metadata_filters ) {
-        error "Specify --metadata_filters with a JSON file containing rowdata and coldata filters."
-    }
+    def counts = READ_10X_COUNTS_MTX(samples.mtx, samples.mtx.map { sample -> sample[0].id }).outfile
+        .mix(READ_10X_COUNTS_H5(samples.hdf5, samples.hdf5.map { sample -> sample[0].id }).outfile)
 
-    def qc = RNA_QC(counts.outfile, params.mitochondrial_prefix, params.mitochondrial_threshold)
+    def qc = RNA_QC(counts, params.mitochondrial_prefix, params.mitochondrial_threshold)
     def metadataFilterFile = file(params.metadata_filters)
     def filterInput = qc.outfile.map { filterMeta, infile -> tuple(filterMeta, infile, metadataFilterFile) }
     def filtered = SCE_FILTER(filterInput)
@@ -130,35 +103,35 @@ workflow {
 
 output {
     umap_plot {
-        path 'umap'
+        path { meta, _file -> "${meta.id}/umap" }
         mode 'copy'
     }
     pca_var_explained_plot {
-        path 'pca'
+        path { meta, _file -> "${meta.id}/pca" }
         mode 'copy'
     }
     clustered_h5ad {
-        path 'clustered'
+        path { meta, _file -> "${meta.id}/clustered" }
         mode 'copy'
     }
     clustering_plot {
-        path 'clustered'
+        path { meta, _file -> "${meta.id}/clustered" }
         mode 'copy'
     }
     hvgs {
-        path 'hvgs'
+        path { meta, _file -> "${meta.id}/hvgs" }
         mode 'copy'
     }
     qc_table {
-        path 'qc/tables'
+        path { meta, _file -> "${meta.id}/qc/tables" }
         mode 'copy'
     }
     sum_plot {
-        path 'qc/plot_sum'
+        path { meta, _file -> "${meta.id}/qc/plot_sum" }
         mode 'copy'
     }
     detected_plot {
-        path 'qc/plot_detected'
+        path { meta, _file -> "${meta.id}/qc/plot_detected" }
         mode 'copy'
     }
 }

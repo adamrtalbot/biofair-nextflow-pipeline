@@ -1,6 +1,4 @@
-input_type: hdf5
-hdf5_file: 'https://zenodo.org/records/23305303/files/pbmc3k.h5'
-sample_name: test_sample
+input: 'data/samplesheet_hdf5.csv'
 mitochondrial_prefix: 'MT-'
 mitochondrial_threshold: 3.0
 plot_qc_sum_width: 3.0
