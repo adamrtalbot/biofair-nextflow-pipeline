@@ -91,13 +91,13 @@ workflow {
     def detectedPlot = PLOT_COLDATA_DETECTED(qc.outfile, 'detected', params.plot_qc_detected_width, params.plot_qc_detected_height)
 
     def samplesOut = qc.qc_table
-        .join(sumPlot.outfile)
-        .join(detectedPlot.outfile)
-        .join(hvgs.hvgs)
-        .join(pca.plot_var_explained)
-        .join(umap.plot_umap)
-        .join(clustered.outfile)
-        .join(clustered.plot_clusters)
+        .join(sumPlot.outfile, remainder: true)
+        .join(detectedPlot.outfile, remainder: true)
+        .join(hvgs.hvgs, remainder: true)
+        .join(pca.plot_var_explained, remainder: true)
+        .join(umap.plot_umap, remainder: true)
+        .join(clustered.outfile, remainder: true)
+        .join(clustered.plot_clusters, remainder: true)
         .map { meta, qcTable, sumPdf, detectedPdf, hvgList, pcaPdf, umapPdf, h5ad, clustersPdf ->
             meta + [
                 qc_table: qcTable,
