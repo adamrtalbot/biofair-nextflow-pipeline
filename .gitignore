@@ -3,3 +3,7 @@
 /results/
 .nextflow.log*
 backup-*/
+
+# nf-test
+.nf-test/
+.nf-test.log

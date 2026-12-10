@@ -1,0 +1,66 @@
+nextflow_pipeline {
+
+    name "Test pipeline"
+    script "../main.nf"
+
+    test("hdf5") {
+
+        when {
+            params {
+                input = "${projectDir}/data/samplesheet_hdf5.csv"
+                metadata_filters = "${projectDir}/data/metadata-filters.json"
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            def h5ad = anndata("${outputDir}/test_sample/clustered/outfile.h5ad")
+            assert workflow.success
+            assert snapshot(
+                workflow.trace.succeeded().size(),
+                getAllFilesFromPath(params.outdir),
+                getAllFilesFromPath(params.outdir, relative: false, ignoreFile: 'tests/.nftignore'),
+                [h5ad.n_obs, h5ad.n_vars, h5ad.obs.colnames, h5ad.obsm.sort()]
+            ).match()
+        }
+    }
+
+    test("mtx") {
+
+        when {
+            params {
+                input = "${projectDir}/data/samplesheet_mtx.csv"
+                metadata_filters = "${projectDir}/data/metadata-filters.json"
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            def h5ad = anndata("${outputDir}/test_sample/clustered/outfile.h5ad")
+            assert workflow.success
+            assert snapshot(
+                workflow.trace.succeeded().size(),
+                getAllFilesFromPath(params.outdir),
+                getAllFilesFromPath(params.outdir, relative: false, ignoreFile: 'tests/.nftignore'),
+                [h5ad.n_obs, h5ad.n_vars, h5ad.obs.colnames, h5ad.obsm.sort()]
+            ).match()
+        }
+    }
+
+    test("invalid parameter fails validation") {
+
+        when {
+            params {
+                input = "${projectDir}/data/samplesheet_hdf5.csv"
+                metadata_filters = "${projectDir}/data/metadata-filters.json"
+                clustering_method = "foo"
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stderr.any { it.contains("--clustering_method (foo): Expected any of [multilevel, leiden, walktrap]") }
+        }
+    }
+}

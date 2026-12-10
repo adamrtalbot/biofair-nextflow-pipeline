@@ -1,0 +1,86 @@
+{
+    "mtx": {
+        "content": [
+            10,
+            [
+                "test_sample/clustered/outfile.h5ad",
+                "test_sample/clustered/plot_clusters.pdf",
+                "test_sample/hvgs/hvgs.txt",
+                "test_sample/pca/plot_var_explained.pdf",
+                "test_sample/qc/plot_detected/outfile.pdf",
+                "test_sample/qc/plot_sum/outfile.pdf",
+                "test_sample/qc/tables/qc_table.tsv",
+                "test_sample/umap/plot_umap.pdf"
+            ],
+            [
+                "hvgs.txt:md5,daa6adb3de4d3f002c394c1af3b37810",
+                "qc_table.tsv:md5,e006424088f67fc050e85d907874ef7a"
+            ],
+            [
+                2638,
+                32738,
+                [
+                    "Sample",
+                    "Barcode",
+                    "sum",
+                    "detected",
+                    "subset.proportion.MT",
+                    "keep",
+                    "sizeFactor",
+                    "clusters"
+                ],
+                [
+                    "PCA",
+                    "UMAP"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T09:30:41.93762",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    },
+    "hdf5": {
+        "content": [
+            10,
+            [
+                "test_sample/clustered/outfile.h5ad",
+                "test_sample/clustered/plot_clusters.pdf",
+                "test_sample/hvgs/hvgs.txt",
+                "test_sample/pca/plot_var_explained.pdf",
+                "test_sample/qc/plot_detected/outfile.pdf",
+                "test_sample/qc/plot_sum/outfile.pdf",
+                "test_sample/qc/tables/qc_table.tsv",
+                "test_sample/umap/plot_umap.pdf"
+            ],
+            [
+                "hvgs.txt:md5,daa6adb3de4d3f002c394c1af3b37810",
+                "qc_table.tsv:md5,e006424088f67fc050e85d907874ef7a"
+            ],
+            [
+                2638,
+                32738,
+                [
+                    "Sample",
+                    "Barcode",
+                    "sum",
+                    "detected",
+                    "subset.proportion.MT",
+                    "keep",
+                    "sizeFactor",
+                    "clusters"
+                ],
+                [
+                    "PCA",
+                    "UMAP"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T09:21:51.050949",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    }
+}

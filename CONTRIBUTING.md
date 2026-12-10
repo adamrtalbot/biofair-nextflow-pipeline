@@ -24,14 +24,17 @@ To illustrate the process, here is a list of pull requests made to the upstream 
 
 ## Running the pipeline tests
 
-The CI workflow runs both supported input modes with Nextflow and Docker. To run the same checks locally, install Nextflow and Docker, then run these commands from the repository root:
+The tests in `tests/main.nf.test` run both supported input modes with [nf-test](https://www.nf-test.com/) and Docker, and check that invalid parameters are rejected. To run them locally, install Nextflow, nf-test and Docker, then run from the repository root:
 
 ```bash
-nextflow run main.nf -with-docker -params-file params/mtx.yml
-nextflow run main.nf -with-docker -params-file params/hdf5.yml
+nf-test test
 ```
 
-The parameter files refer to example input data and metadata filters in the repository. If you change the pipeline, test both modes when the change could affect either one. Check that the expected outputs are produced under `results/`.
+Each test compares its outputs with the snapshot in `tests/main.nf.test.snap`. If a change alters the outputs on purpose, review the difference, then update the snapshot:
+
+```bash
+nf-test test --update-snapshot
+```
 
 ## Submitting a pull request
 
