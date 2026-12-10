@@ -25,19 +25,25 @@ jobs:
       - name: Set up Nextflow
         uses: nf-core/setup-nextflow@v2
         with:
-          version: 26.04.6
+          version: 26.10.7
 
       - name: Run Matrix Market input
         if: matrix.mode == 'mtx'
         run: |
           nextflow run main.nf -with-docker -params-file params/mtx.yml
           test -n "$(find work -type f -name outfile.h5 -print -quit)"
+          test -f results/samples.csv
+          test -f results/test_sample/qc/plot_sum/outfile.pdf
+          test -f results/test_sample/qc/plot_detected/outfile.pdf
 
       - name: Run HDF5 input
         if: matrix.mode == 'hdf5'
         run: |
           nextflow run main.nf -with-docker -params-file params/hdf5.yml
           test -n "$(find work -type f -name outfile.h5ad -print -quit)"
+          test -f results/samples.csv
+          test -f results/test_sample/qc/plot_sum/outfile.pdf
+          test -f results/test_sample/qc/plot_detected/outfile.pdf
 
       - name: Upload results archive
         if: success()
