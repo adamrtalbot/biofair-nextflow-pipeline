@@ -21,7 +21,7 @@ jobs:
       - name: Set up Nextflow
         uses: nf-core/setup-nextflow@v2
         with:
-          version: 26.04.6
+          version: 26.10.7
 
       - name: Set up nf-test
         uses: nf-core/setup-nf-test@v1
