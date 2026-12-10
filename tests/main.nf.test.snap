@@ -3,6 +3,7 @@
         "content": [
             10,
             [
+                "samples.csv",
                 "test_sample/clustered/outfile.h5ad",
                 "test_sample/clustered/plot_clusters.pdf",
                 "test_sample/hvgs/hvgs.txt",
@@ -45,6 +46,7 @@
         "content": [
             10,
             [
+                "samples.csv",
                 "test_sample/clustered/outfile.h5ad",
                 "test_sample/clustered/plot_clusters.pdf",
                 "test_sample/hvgs/hvgs.txt",
